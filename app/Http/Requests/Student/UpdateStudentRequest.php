@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Student;
 
+
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -33,3 +34,4 @@ class UpdateStudentRequest extends FormRequest
         ];
     }
 }
+

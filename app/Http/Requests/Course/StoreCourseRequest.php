@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Course;
 
+
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class StoreCourseRequest extends FormRequest
 {
@@ -16,14 +16,11 @@ class StoreCourseRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
+            'description' => 'required|string',
             'duration' => 'required|integer|min:1',
             'fee' => 'required|numeric|min:0',
-            'difficulty' => [
-                'required',
-                Rule::in(['Easy', 'Medium', 'Hard']),
-            ],
-            'is_active' => 'boolean',
+            'difficulty' => 'required|in:Easy,Medium,Hard',
+            'is_active' => 'nullable|boolean',
         ];
     }
 }
