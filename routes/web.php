@@ -6,65 +6,51 @@ use Illuminate\Http\Request;
 use App\Models\Course;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\AuthController;
-
-// =========================
-// HOME PAGE
-// =========================
+use App\Http\Controllers\CourseController;
 
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-// =========================
-// AUTHENTICATION ROUTES
-// =========================
+// Authentication routes
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('register.store');
 
-// REGISTER
-Route::get('/register', [AuthController::class, 'showRegister'])
-    ->name('register');
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 
-Route::post('/register', [AuthController::class, 'register'])
-    ->name('register.store');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// LOGIN
-Route::get('/login', [AuthController::class, 'showLogin'])
-    ->name('login');
-
-Route::post('/login', [AuthController::class, 'login'])
-    ->name('login.store');
-
-// LOGOUT
-Route::post('/logout', [AuthController::class, 'logout'])
-    ->name('logout');
-
-// =========================
-// PROTECTED ROUTES
-// =========================
-
+// Protected routes
 Route::middleware('auth')->group(function () {
 
-    // STUDENT ROUTES
+    // Student routes
+    Route::get('/students/data', [StudentController::class, 'data'])
+        ->name('students.data');
+
     Route::resource('students', StudentController::class);
 
-    // =========================
-    // COURSE ROUTES
-    // =========================
+    // Course search
+    Route::get('/courses/search', [CourseController::class, 'search'])
+        ->name('courses.search');
 
-    // DISPLAY ALL COURSES
+    // Display courses
     Route::get('/courses', function () {
-        $courses = Course::all();
+        $user = auth()->user();
 
-        return view('course.list', [
-            'courses' => $courses
-        ]);
+        $courses = $user->is_admin
+            ? Course::all()
+            : $user->courses()->get();
+
+        return view('course.list', ['courses' => $courses]);
     })->name('courses.index');
 
-    // CREATE COURSE FORM
+    // Create course form
     Route::get('/courses/create', function () {
         return view('course.create');
     })->name('courses.create');
 
-    // STORE COURSE
+    // Store course
     Route::post('/courses', function (Request $request) {
 
         $validated = $request->validate([
@@ -75,39 +61,47 @@ Route::middleware('auth')->group(function () {
             'is_active' => 'nullable|boolean',
         ]);
 
-        $course = Course::create($validated);
+        $course = auth()->user()->courses()->create($validated);
 
         return redirect('/courses')
             ->with('success', "Course {$course->name} created successfully!");
 
     })->name('courses.store');
 
-    // COURSE DETAIL
+    // Course detail
     Route::get('/courses/{id}', function ($id) {
 
-        $course = Course::findOrFail($id);
+        $user = auth()->user();
 
-        return view('course.detail', [
-            'course' => $course
-        ]);
+        $course = $user->is_admin
+            ? Course::findOrFail($id)
+            : $user->courses()->findOrFail($id);
+
+        return view('course.detail', ['course' => $course]);
 
     })->name('courses.show');
 
-    // EDIT COURSE FORM
+    // Edit course form
     Route::get('/courses/{id}/edit', function ($id) {
 
-        $course = Course::findOrFail($id);
+        $user = auth()->user();
 
-        return view('course.edit', [
-            'course' => $course
-        ]);
+        $course = $user->is_admin
+            ? Course::findOrFail($id)
+            : $user->courses()->findOrFail($id);
+
+        return view('course.edit', ['course' => $course]);
 
     })->name('courses.edit');
 
-    // UPDATE COURSE
+    // Update course
     Route::put('/courses/{id}', function (Request $request, $id) {
 
-        $course = Course::findOrFail($id);
+        $user = auth()->user();
+
+        $course = $user->is_admin
+            ? Course::findOrFail($id)
+            : $user->courses()->findOrFail($id);
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -124,10 +118,14 @@ Route::middleware('auth')->group(function () {
 
     })->name('courses.update');
 
-    // DELETE COURSE
+    // Delete course
     Route::delete('/courses/{id}', function ($id) {
 
-        $course = Course::findOrFail($id);
+        $user = auth()->user();
+
+        $course = $user->is_admin
+            ? Course::findOrFail($id)
+            : $user->courses()->findOrFail($id);
 
         $course->delete();
 

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -23,6 +24,8 @@
     </main>
 
     @include('partials.footer')
+
+    @yield('scripts')
 
 </body>
 
