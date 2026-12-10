@@ -1,3 +1,4 @@
+
 <nav class="navbar">
 
     <a href="{{ url('/') }}" class="brand">
@@ -15,6 +16,11 @@
            class="{{ request()->routeIs('courses.*') ? 'active' : '' }}">
             Courses
         </a>
+
+        <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+            @csrf
+            <button type="submit">Log Out</button>
+        </form>
 
     </div>
 

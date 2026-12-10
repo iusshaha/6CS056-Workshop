@@ -1,21 +1,43 @@
-<h1>Login</h1>
 
-<form method="POST" action="{{ url('/login') }}">
-    @csrf
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+</head>
+<body>
 
-    <label>Email</label>
-    <input type="email" name="email" value="{{ old('email') }}">
-    <br><br>
+    <h1>Login</h1>
 
-    <label>Password</label>
-    <input type="password" name="password">
-    <br><br>
+    @if (session('success'))
+        <p>{{ session('success') }}</p>
+    @endif
 
-    <button type="submit">Login</button>
-</form>
+    @if ($errors->any())
+        <div>
+            @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
 
-@foreach ($errors->all() as $error)
-    <p style="color: red">{{ $error }}</p>
-@endforeach
+    <form action="/login" method="POST">
+        @csrf
 
-<a href="{{ url('/register') }}">Create an account</a>
+        <label>Email</label>
+        <input type="email" name="email" value="{{ old('email') }}">
+        <br><br>
+
+        <label>Password</label>
+        <input type="password" name="password">
+        <br><br>
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    <br>
+
+    <a href="/register">Create an account</a>
+
+</body>
+</html>

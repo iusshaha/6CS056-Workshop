@@ -1,27 +1,43 @@
-<h1>Register</h1>
 
-<form method="POST" action="{{ url('/register') }}">
-    @csrf
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+</head>
+<body>
 
-    <label>Name</label>
-    <input type="text" name="name" value="{{ old('name') }}">
-    <br><br>
+    <h1>Register</h1>
 
-    <label>Email</label>
-    <input type="email" name="email" value="{{ old('email') }}">
-    <br><br>
+    @if ($errors->any())
+        <div>
+            @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
 
-    <label>Password</label>
-    <input type="password" name="password">
-    <br><br>
+    <form action="/register" method="POST">
+        @csrf
 
-    <label>Confirm Password</label>
-    <input type="password" name="password_confirmation">
-    <br><br>
+        <label>Name</label>
+        <input type="text" name="name" value="{{ old('name') }}">
+        <br><br>
 
-    <button type="submit">Register</button>
-</form>
+        <label>Email</label>
+        <input type="email" name="email" value="{{ old('email') }}">
+        <br><br>
 
-@foreach ($errors->all() as $error)
-    <p style="color: red">{{ $error }}</p>
-@endforeach
+        <label>Password</label>
+        <input type="password" name="password">
+        <br><br>
+
+        <label>Confirm Password</label>
+        <input type="password" name="password_confirmation">
+        <br><br>
+
+        <button type="submit">Register</button>
+
+    </form>
+
+</body>
+</html>
