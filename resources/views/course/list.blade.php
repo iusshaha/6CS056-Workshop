@@ -5,243 +5,124 @@
 
 @section('content')
 
-    <h1>Courses</h1>
+    <div class="mb-6 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
 
-    <a href="{{ route('courses.create') }}" class="btn">
-        Create Course
-    </a>
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">
+                Courses
+            </h1>
 
-    {{-- Course Search --}}
-    <div>
-        <input
-            type="search"
-            id="course-search"
-            placeholder="Search by course name..."
-        >
+            <p class="text-gray-500 mt-2">
+                Manage all training institute courses.
+            </p>
+        </div>
+
+        <a href="{{ route('courses.create') }}"
+           class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2 rounded-lg transition text-center">
+            + Create Course
+        </a>
+
     </div>
 
-    <table>
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
 
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Duration</th>
-                <th>Fee</th>
-                <th>Difficulty</th>
-                <th>Active</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+        <div class="mb-6">
+            <input
+                type="search"
+                id="course-search"
+                placeholder="Search by course name..."
+                class="w-full sm:max-w-md px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+        </div>
 
-        <tbody id="course-results">
+        <div class="overflow-x-auto">
 
-            @forelse($courses as $course)
+            <table class="w-full text-sm text-left text-gray-600">
 
-                <tr>
+                <thead class="bg-gray-50 text-gray-700 uppercase text-xs">
+                    <tr>
+                        <th class="px-4 py-3">ID</th>
+                        <th class="px-4 py-3">Name</th>
+                        <th class="px-4 py-3">Duration</th>
+                        <th class="px-4 py-3">Fee</th>
+                        <th class="px-4 py-3">Difficulty</th>
+                        <th class="px-4 py-3">Active</th>
+                        <th class="px-4 py-3">Actions</th>
+                    </tr>
+                </thead>
 
-                    <td>{{ $course->id }}</td>
+                <tbody id="course-results" class="divide-y divide-gray-200">
 
-                    <td>{{ $course->name }}</td>
+                    @forelse($courses as $course)
 
-                    <td>{{ $course->duration }} weeks</td>
+                        <tr class="hover:bg-gray-50">
 
-                    <td>{{ number_format($course->fee, 2) }}</td>
+                            <td class="px-4 py-3">{{ $course->id }}</td>
 
-                    <td>{{ $course->difficulty }}</td>
+                            <td class="px-4 py-3 font-medium text-gray-800">
+                                {{ $course->name }}
+                            </td>
 
-                    <td>{{ $course->is_active ? 'Yes' : 'No' }}</td>
+                            <td class="px-4 py-3">
+                                {{ $course->duration }} weeks
+                            </td>
 
-                    <td>
+                            <td class="px-4 py-3">
+                                {{ number_format($course->fee, 2) }}
+                            </td>
 
-                        <a href="{{ route('courses.show', $course) }}">
-                            View
-                        </a>
+                            <td class="px-4 py-3">
+                                {{ $course->difficulty }}
+                            </td>
 
-                        <a href="{{ route('courses.edit', $course) }}">
-                            Edit
-                        </a>
+                            <td class="px-4 py-3">
+                                @if($course->is_active)
+                                    <span class="bg-green-50 text-green-700 px-3 py-1 rounded-full text-xs font-medium">
+                                        Yes
+                                    </span>
+                                @else
+                                    <span class="bg-red-50 text-red-700 px-3 py-1 rounded-full text-xs font-medium">
+                                        No
+                                    </span>
+                                @endif
+                            </td>
 
-                        <x-delete-form
-                            :action="route('courses.destroy', $course)"
-                        />
+                            <td class="px-4 py-3 whitespace-nowrap">
 
-                    </td>
+                                <a href="{{ route('courses.show', $course) }}"
+                                   class="text-blue-600 hover:text-blue-800 font-medium mr-2">
+                                    View
+                                </a>
 
-                </tr>
+                                <a href="{{ route('courses.edit', $course) }}"
+                                   class="text-indigo-600 hover:text-indigo-800 font-medium mr-2">
+                                    Edit
+                                </a>
 
-            @empty
+                                <x-delete-form
+                                    :action="route('courses.destroy', $course)"
+                                />
 
-                <tr>
-                    <td colspan="7">No courses found.</td>
-                </tr>
+                            </td>
 
-            @endforelse
+                        </tr>
 
-        </tbody>
+                    @empty
 
-    </table>
+                        <tr>
+                            <td colspan="7" class="px-4 py-6 text-center text-gray-500">
+                                No courses found.
+                            </td>
+                        </tr>
 
-@endsection
+                    @endforelse
 
-@section('scripts')
+                </tbody>
 
-<script>
-document.addEventListener('DOMContentLoaded', function () {
+            </table>
 
-    const searchInput = document.querySelector('#course-search');
-    const courseResults = document.querySelector('#course-results');
+        </div>
 
-    let debounceTimer;
-    let controller;
-
-    // Create a table row for each course
-    function buildTableRow(course) {
-
-        const row = document.createElement('tr');
-
-        function addCell(value) {
-            const cell = document.createElement('td');
-            cell.textContent = value;
-            row.appendChild(cell);
-            return cell;
-        }
-
-        addCell(course.id);
-        addCell(course.name);
-        addCell(course.duration + ' weeks');
-        addCell(Number(course.fee).toFixed(2));
-        addCell(course.difficulty);
-        addCell(course.is_active ? 'Yes' : 'No');
-
-        const actions = addCell('');
-
-        // View link
-        const viewLink = document.createElement('a');
-        viewLink.href = `/courses/${encodeURIComponent(course.id)}`;
-        viewLink.textContent = 'View';
-        actions.appendChild(viewLink);
-
-        // Edit link
-        const editLink = document.createElement('a');
-        editLink.href = `/courses/${encodeURIComponent(course.id)}/edit`;
-        editLink.textContent = 'Edit';
-        actions.appendChild(editLink);
-
-        // Delete form
-        const deleteForm = document.createElement('form');
-        deleteForm.method = 'POST';
-        deleteForm.action = `/courses/${encodeURIComponent(course.id)}`;
-        deleteForm.style.display = 'inline';
-
-        const csrf = document.createElement('input');
-        csrf.type = 'hidden';
-        csrf.name = '_token';
-        csrf.value = @json(csrf_token());
-
-        const method = document.createElement('input');
-        method.type = 'hidden';
-        method.name = '_method';
-        method.value = 'DELETE';
-
-        const deleteButton = document.createElement('button');
-        deleteButton.type = 'submit';
-        deleteButton.textContent = 'Delete';
-
-        deleteForm.appendChild(csrf);
-        deleteForm.appendChild(method);
-        deleteForm.appendChild(deleteButton);
-
-        actions.appendChild(deleteForm);
-
-        return row;
-    }
-
-    // Search courses using Fetch
-    async function searchCourses(search) {
-
-        if (controller) {
-            controller.abort();
-        }
-
-        controller = new AbortController();
-
-        const params = new URLSearchParams({
-            search: search
-        });
-
-        try {
-
-            const response = await fetch(
-                `/courses/search?${params.toString()}`,
-                {
-                    headers: {
-                        'Accept': 'application/json'
-                    },
-                    signal: controller.signal
-                }
-            );
-
-            if (!response.ok) {
-                throw new Error('Failed to search courses.');
-            }
-
-            const courses = await response.json();
-
-            courseResults.innerHTML = '';
-
-            if (courses.length === 0) {
-                const row = document.createElement('tr');
-                const cell = document.createElement('td');
-
-                cell.colSpan = 7;
-                cell.textContent = 'No courses found.';
-
-                row.appendChild(cell);
-                courseResults.appendChild(row);
-
-                return;
-            }
-
-            courses.forEach(function (course) {
-                courseResults.appendChild(buildTableRow(course));
-            });
-
-        } catch (error) {
-
-            if (error.name === 'AbortError') {
-                return;
-            }
-
-            console.error(error);
-
-            courseResults.innerHTML = '';
-
-            const row = document.createElement('tr');
-            const cell = document.createElement('td');
-
-            cell.colSpan = 7;
-            cell.textContent = 'Unable to load courses. Please try again.';
-
-            row.appendChild(cell);
-            courseResults.appendChild(row);
-        }
-    }
-
-    // Debounce search input
-    searchInput.addEventListener('input', function () {
-
-        clearTimeout(debounceTimer);
-
-        const search = this.value;
-
-        debounceTimer = setTimeout(function () {
-            searchCourses(search);
-        }, 300);
-
-    });
-
-});
-</script>
+    </div>
 
 @endsection

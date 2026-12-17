@@ -1,75 +1,86 @@
+
 @php
     $course = $course ?? new \App\Models\Course(['is_active' => true]);
 @endphp
 
-<x-form-input
-    name="name"
-    label="Name"
-    :value="$course->name"
-/>
+<div class="space-y-4">
 
-<x-form-textarea
-    name="description"
-    label="Description"
-    :value="$course->description"
-/>
+    <x-form-input
+        name="name"
+        label="Name"
+        :value="$course->name"
+    />
 
-<x-form-input
-    name="duration"
-    label="Duration (weeks)"
-    type="number"
-    min="1"
-    :value="$course->duration"
-/>
+    <x-form-textarea
+        name="description"
+        label="Description"
+        :value="$course->description"
+    />
 
-<x-form-input
-    name="fee"
-    label="Fee"
-    type="number"
-    step="0.01"
-    min="0"
-    :value="$course->fee"
-/>
+    <x-form-input
+        name="duration"
+        label="Duration (weeks)"
+        type="number"
+        min="1"
+        :value="$course->duration"
+    />
 
-<div class="form-group">
+    <x-form-input
+        name="fee"
+        label="Fee"
+        type="number"
+        step="0.01"
+        min="0"
+        :value="$course->fee"
+    />
 
-    <label for="difficulty">Difficulty</label>
+    <div class="mb-4">
 
-    <select id="difficulty" name="difficulty">
+        <label for="difficulty"
+               class="block text-sm font-medium text-gray-700 mb-2">
+            Difficulty
+        </label>
 
-        @foreach(['Easy', 'Medium', 'Hard'] as $level)
+        <select
+            id="difficulty"
+            name="difficulty"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
 
-            <option value="{{ $level }}"
-                @selected(old('difficulty', $course->difficulty) === $level)>
+            @foreach(['Easy', 'Medium', 'Hard'] as $level)
 
-                {{ $level }}
+                <option value="{{ $level }}"
+                    @selected(old('difficulty', $course->difficulty) === $level)>
+                    {{ $level }}
+                </option>
 
-            </option>
+            @endforeach
 
-        @endforeach
+        </select>
 
-    </select>
+        @error('difficulty')
+            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+        @enderror
 
-    @error('difficulty')
+    </div>
 
-        <p class="error">{{ $message }}</p>
+    <div class="flex items-center gap-3 mb-4">
 
-    @enderror
+        <input type="hidden" name="is_active" value="0">
 
-</div>
+        <input
+            type="checkbox"
+            id="is_active"
+            name="is_active"
+            value="1"
+            @checked(old('is_active', $course->is_active))
+            class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+        >
 
-<div class="form-group checkbox">
+        <label for="is_active" class="text-sm font-medium text-gray-700">
+            Active
+        </label>
 
-    <input type="hidden" name="is_active" value="0">
-
-    <input type="checkbox"
-           id="is_active"
-           name="is_active"
-           value="1"
-           @checked(old('is_active', $course->is_active))>
-
-    <label for="is_active">
-        Active
-    </label>
+    </div>
 
 </div>

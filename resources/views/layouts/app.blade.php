@@ -6,16 +6,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>@yield('title') | Training Institute</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <title>@yield('title') | Training Institute</title>
 </head>
 
-<body>
+<body class="min-h-screen bg-gray-50 text-gray-800 antialiased flex flex-col">
 
     @include('partials.navbar')
 
-    <main class="container">
+    <main class="w-full max-w-7xl mx-auto px-4 py-8 flex-1">
 
         <x-alert />
 
